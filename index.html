@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-g" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARGUS Monitoring Platformasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'void-bg': '#020617',
+              'glass-edge': 'rgba(125, 211, 252, 0.2)',
+              'text-primary': '#e0f2fe',
+              'text-secondary': '#7dd3fc',
+              'cyber-cyan': '#06b6d4',
+              'cyber-cyan-light': '#67e8f9',
+              'neon-magenta': '#d946ef',
+              'electric-lime': '#a3e635',
+              'danger': '#f43f5e',
+              'warning': '#f97316',
+              'success': '#10b981',
+              'cyber-cyan-glow': 'rgba(6, 182, 212, 0.5)',
+              'danger-glow': 'rgba(244, 63, 94, 0.5)',
+            },
+            boxShadow: {
+              'glow-cyan': '0 0 15px rgba(6, 182, 212, 0.5)',
+              'glow-danger': '0 0 15px rgba(244, 63, 94, 0.5)',
+              'glow-lime': '0 0 15px rgba(163, 230, 53, 0.5)',
+            },
+            animation: {
+                glow: 'glow 2.5s ease-in-out infinite alternate',
+                fadeIn: 'fadeIn 0.5s ease-out forwards',
+                shimmer: 'shimmer 2s infinite linear',
+                flicker: 'flicker 4s linear infinite',
+                blink: 'blink 1s step-end infinite',
+            },
+            keyframes: {
+                glow: {
+                    from: { 'text-shadow': '0 0 4px #06b6d4, 0 0 10px #06b6d4, 0 0 18px #d946ef' },
+                    to: { 'text-shadow': '0 0 8px #67e8f9, 0 0 18px #67e8f9, 0 0 28px #f472b6' },
+                },
+                fadeIn: {
+                    '0%': { opacity: 0, transform: 'translateY(-20px) scale(0.95)' },
+                    '100%': { opacity: 1, transform: 'translateY(0) scale(1)' },
+                },
+                shimmer: {
+                    '0%': { transform: 'translateX(-100%)' },
+                    '100%': { transform: 'translateX(100%)' },
+                },
+                flicker: {
+                    '0%, 19.9%, 22%, 50%, 100%': { opacity: 1 },
+                    '20%': { opacity: 0.7 },
+                    '21.9%': { opacity: 0.9 },
+                },
+                blink: {
+                    'from, to': { 'background-color': 'transparent' },
+                    '50%': { 'background-color': 'currentColor' },
+                }
+            }
+          },
+        },
+      }
+    </script>
+  <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://esm.sh/react-dom@^19.1.1/",
+    "react-router-dom": "https://esm.sh/react-router-dom@^7.7.1",
+    "@google/genai": "https://esm.sh/@google/genai@^1.11.0",
+    "react/": "https://esm.sh/react@^19.1.1/",
+    "react": "https://esm.sh/react@^19.1.1",
+    "recharts": "https://esm.sh/recharts@^3.1.0"
+  }
+}
+</script>
+<style>
+  #hex-pattern {
+    background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cGF0aCBkPSJtNTAsMS43YS41NC41NCwwLDAsMC0uNDQsMGwtNDMsMjQuOGEuNTQuNTQsMCwwLDAtLjIzLjQ4djUwYS41NC41NCwwLDAsMCwuMjMuNDhsNDMsMjQuOGEuNTQuNTQsMCwwLDAsLjQ0LDBsNDMtMjQuOGEuNTQuNTQsMCwwLDAsLjIzLS40OHYtNTBhLjU0LjU0LDAsMCwwLS4yMy0uNDhabS0yMS41LDYyLjFMMTUsNTBsMTMuNS03LjhMMzYsNTAgMjguNSw1NC40Wm00MywwTDYxLjUsNTBsMTMuNS03LjhMMTIsNTAgMjAuNSw1NC40Wk01MCw5NC4zTDcuNSw3My4xVjMwLjhsNDIuNSwyNC41LDQyLjUtMjQuNXY0Mi4zWm0uNDQtNDYtMTctOS44YTQuNDcsNC40NywwLDAsMS0yLjIyLTQuMDdWMTkuMmExLjE0LDEuMTQsMCwwLDEsMS43MS0xTDUwLDMyLjRsMTcuMS05LjhhMS4xNCwxLjE0LDAsMCwxLDEuNzEsMXYyMC41YTQuNDcsNC40NywwLDAsMS0yLjIyLDQuMDdaTTUwLDM5LjVMNy41LDE4LjMsNTEuNSw5LjggNDMsNy41IDU3LDE2LjEgNTAsMjAuOSA2My41LDM4LjQgNTAuNCw0OEwzNi41LDM4LjlaIiBmaWxsPSIjMDZiNmQ0IiBmaWxsLW9wYWNpdHk9IjAuMSI+PC9wYXRoPjwvc3ZnPg==');
+    background-size: 100px;
+  }
+  
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, #06b6d4, #d946ef);
+    border-radius: 5px;
+    border: 2px solid #020617;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(to bottom, #67e8f9, #f472b6);
+  }
+
+  ::selection {
+    background-color: #06b6d4;
+    color: #020617;
+  }
+</style>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-void-bg text-text-primary">
+    <div id="app-background" class="fixed top-0 left-0 w-full h-full bg-gradient-to-r from-slate-900 via-sky-900 to-slate-900 z-0"></div>
+    <div id="hex-pattern" class="fixed top-0 left-0 w-full h-full z-0"></div>
+    <div id="root" class="relative z-10"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>

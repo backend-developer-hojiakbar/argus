@@ -1,0 +1,6 @@
+{
+  "name": "ARGUS Monitoring Platform",
+  "description": "A sophisticated web application for monitoring social media, analyzing content with AI, and identifying potential security threats, based on the ARGUS Platformasi technical specification. It provides dashboards, content analysis tools, reporting, and threat management capabilities for security analysts.",
+  "requestFramePermissions": [],
+  "prompt": ""
+}
