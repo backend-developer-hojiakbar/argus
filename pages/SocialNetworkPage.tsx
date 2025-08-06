@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo, useEffect } from 'react';
 import { CollectedContent, ThreatLevel, PlatformType, ContentStatus } from '../types';
 import ContentCard from '../components/analysis/ContentCard';
@@ -13,45 +12,34 @@ interface SocialNetworkPageProps {
 }
 
 const SocialNetworkPage: React.FC<SocialNetworkPageProps> = ({ platform, platformName }) => {
-    const { content: mockContent } = useAppContext();
+    const { content, isLoading, error } = useAppContext();
     const [selectedContent, setSelectedContent] = useState<CollectedContent | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedLevel, setSelectedLevel] = useState('');
     const [selectedDate, setSelectedDate] = useState('');
     const [selectedStatus, setSelectedStatus] = useState('');
-    const [isLoading, setIsLoading] = useState(true);
-
-    useEffect(() => {
-        setIsLoading(true);
-        const timer = setTimeout(() => {
-            setIsLoading(false);
-        }, 500); // Shorter delay for subsequent page loads
-        return () => clearTimeout(timer);
-    }, [platform]); // Re-trigger loading on platform change
 
     const filteredContent = useMemo(() => {
-        return mockContent.filter(content => {
-            // Main filter: must match the platform for this page
-            if (content.platform !== platform) {
+        return content.filter(item => {
+            if (item.platform !== platform) {
                 return false;
             }
 
             const searchTermMatch = searchTerm === '' || 
-                content.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                content.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                content.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+                item.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                item.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                item.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
             
-            const levelMatch = selectedLevel === '' || content.threatLevel === selectedLevel;
-            const statusMatch = selectedStatus === '' || content.status === selectedStatus;
-            
-            const dateMatch = selectedDate === '' || new Date(content.timestamp).toISOString().slice(0, 10) === selectedDate;
+            const levelMatch = selectedLevel === '' || item.threatLevel === selectedLevel;
+            const statusMatch = selectedStatus === '' || item.status === selectedStatus;
+            const dateMatch = selectedDate === '' || new Date(item.timestamp).toISOString().slice(0, 10) === selectedDate;
 
             return searchTermMatch && levelMatch && dateMatch && statusMatch;
         });
-    }, [searchTerm, selectedLevel, selectedDate, selectedStatus, mockContent, platform]);
+    }, [searchTerm, selectedLevel, selectedDate, selectedStatus, content, platform]);
 
-    const handleCardClick = (content: CollectedContent) => {
-        setSelectedContent(content);
+    const handleCardClick = (contentItem: CollectedContent) => {
+        setSelectedContent(contentItem);
     };
     
     const filterInputClasses = "bg-slate-900/40 border border-glass-edge rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cyber-cyan text-text-primary placeholder:text-text-secondary/70";
@@ -65,12 +53,24 @@ const SocialNetworkPage: React.FC<SocialNetworkPageProps> = ({ platform, platfor
             );
         }
 
+        if (error) {
+             return (
+                 <div className="text-center py-16 bg-danger/10 backdrop-blur-lg border border-danger/50 rounded-lg flex flex-col items-center justify-center text-danger">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <h3 className="text-xl font-semibold">Xatolik yuz berdi</h3>
+                    <p className="text-md mt-2">{error}</p>
+                </div>
+            );
+        }
+
         if (filteredContent.length > 0) {
             return (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {filteredContent.map((content, index) => (
-                        <div key={content.id} className="animate-fadeIn" style={{ animationDelay: `${index * 50}ms`, opacity: 0 }}>
-                          <ContentCard content={content} onCardClick={handleCardClick} />
+                    {filteredContent.map((contentItem, index) => (
+                        <div key={contentItem.id} className="animate-fadeIn" style={{ animationDelay: `${index * 50}ms`, opacity: 0 }}>
+                          <ContentCard content={contentItem} onCardClick={handleCardClick} />
                         </div>
                     ))}
                 </div>
@@ -83,7 +83,7 @@ const SocialNetworkPage: React.FC<SocialNetworkPageProps> = ({ platform, platfor
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
                 <h3 className="text-xl font-semibold text-text-primary">{platformName} uchun hech qanday kontent topilmadi</h3>
-                <p className="text-text-secondary text-md mt-2">Sizning qidiruv va filtrlash mezonlaringiz ushbu platformadagi hech qanday kontentga mos kelmadi.</p>
+                <p className="text-text-secondary text-md mt-2">API'dan ushbu platforma uchun ma'lumot kelmadi yoki filtrlarga mos kelmadi.</p>
             </div>
         );
     }

@@ -1,10 +1,12 @@
-
-import React, { createContext, useState, useContext, ReactNode, useCallback } from 'react';
-import { mockContent, mockCases, mockSources, mockUsers, mockReports, mockAutomatedReports } from '../data/mockData';
-import { CollectedContent, CaseFile, DataSource, User, Report, AutomatedReport, ContentStatus, CaseStatus } from '../types';
+import React, { createContext, useState, useContext, ReactNode, useCallback, useEffect } from 'react';
+import { CollectedContent, ContentStatus, CaseFile, DataSource, User, Report, AutomatedReport, CaseStatus } from '../types';
+import { fetchAndProcessContent } from '../services/apiService';
+import { mockCases, mockSources, mockUsers, mockReports, mockAutomatedReports } from '../data/mockData';
 
 interface AppContextType {
     content: CollectedContent[];
+    isLoading: boolean;
+    error: string | null;
     updateContentStatus: (id: string, status: ContentStatus) => void;
     cases: CaseFile[];
     users: User[];
@@ -18,8 +20,29 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const [content, setContent] = useState<CollectedContent[]>(mockContent);
+    const [content, setContent] = useState<CollectedContent[]>([]);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
+    const [error, setError] = useState<string | null>(null);
+
     const [cases, setCases] = useState<CaseFile[]>(mockCases);
+
+    useEffect(() => {
+        const loadContent = async () => {
+            setIsLoading(true);
+            setError(null);
+            try {
+                const fetchedContent = await fetchAndProcessContent();
+                setContent(fetchedContent);
+            } catch (err: any) {
+                setError("Ma'lumotlarni yuklab bo'lmadi. Backend ishlayotganiga va CORS sozlamalari to'g'riligiga ishonch hosil qiling.");
+                console.error(err);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        loadContent();
+    }, []);
 
     const updateContentStatus = useCallback((id: string, status: ContentStatus) => {
         setContent(prevContent => 
@@ -28,7 +51,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
             )
         );
     }, []);
-
+    
     const addContentToCase = useCallback((caseId: string, contentId: string) => {
         setCases(prevCases => prevCases.map(c => {
             if (c.id === caseId && !c.contentIds.includes(contentId)) {
@@ -45,7 +68,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
             description: `Yangi ish ${contentId} raqamli kontent uchun yaratildi`,
             status: CaseStatus.OPEN,
             createdAt: new Date().toISOString(),
-            assignedTo: 'usr2', // Default assignee
+            assignedTo: 'usr2',
             contentIds: [contentId]
         };
         setCases(prevCases => [...prevCases, newCase]);
@@ -53,6 +76,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
     const value = {
         content,
+        isLoading,
+        error,
         updateContentStatus,
         cases,
         users: mockUsers,

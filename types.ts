@@ -1,3 +1,28 @@
+export interface BackendReport {
+    id: number;
+    chat_id: number;
+    chat_title: string;
+    chat_link: string;
+    chat_type: string;
+    participant_count: number | null;
+    sender_id: number;
+    sender_name: string;
+    sender_username: string | null;
+    sender_link: string;
+    sender_flags: any[];
+    message_id: number;
+    message_link: string;
+    timestamp: string;
+    matched_keywords: string[];
+    highest_weight: number;
+    media_info: string | null;
+    forward_info: string | null;
+    reply_info: string | null;
+    original_post_link: string | null;
+    message_text: string;
+    stats: any;
+    created_at: string;
+}
 
 export enum ThreatLevel {
     CRITICAL = 'Jiddiy',
@@ -7,36 +32,28 @@ export enum ThreatLevel {
     NONE = 'Yoʻq',
 }
 
-export enum ContentType {
-    TEXT = 'TEXT',
-    IMAGE = 'IMAGE',
-    VIDEO = 'VIDEO',
-    AUDIO = 'AUDIO',
-}
-
 export enum PlatformType {
     TELEGRAM = 'TELEGRAM',
     FACEBOOK = 'FACEBOOK',
     YOUTUBE = 'YOUTUBE',
     TIKTOK = 'TIKTOK',
     INSTAGRAM = 'INSTAGRAM',
-    ODNOKLASSNIKI = 'ODNOKLASSNIKI',
+    ODNOKLASSNIKI = 'ODNOKLASSNIKI'
 }
 
-export interface GeoLocation {
-    lat: number;
-    lon: number;
-    city: string;
+export enum ContentType {
+    TEXT = 'TEXT',
+    IMAGE = 'IMAGE',
+    VIDEO = 'VIDEO',
 }
 
 export type ContentStatus = 'Yangi' | 'Koʻrib chiqilmoqda' | 'Hal qilingan';
-
 
 export interface CollectedContent {
     id: string;
     platform: PlatformType;
     sourceName: string;
-    sourceUrl:string;
+    sourceUrl: string;
     author: string;
     content: string;
     contentType: ContentType;
@@ -45,9 +62,13 @@ export interface CollectedContent {
     threatCategory: string;
     confidence: number;
     tags: string[];
-    imageUrl?: string;
     status: ContentStatus;
-    location?: GeoLocation;
+    imageUrl?: string;
+    location?: {
+        lat: number;
+        lon: number;
+        city: string;
+    };
 }
 
 export interface Report {
@@ -61,12 +82,11 @@ export interface Report {
 export interface AutomatedReport {
     id: string;
     name: string;
-    frequency: 'Har kuni' | 'Haftalik' | 'Oylik';
+    frequency: string;
     recipients: string[];
     nextRun: string;
     status: 'FAOL' | 'TO\'XTATILGAN';
 }
-
 
 export interface DataSource {
     id: string;
@@ -81,8 +101,8 @@ export interface DataSource {
 export interface User {
     id: string;
     name: string;
-    role: 'Administrator' | 'Tahlilchi' | 'Nazoratchi';
     email: string;
+    role: 'Administrator' | 'Tahlilchi' | 'Nazoratchi';
     lastLogin: string;
 }
 
@@ -98,16 +118,6 @@ export interface CaseFile {
     description: string;
     status: CaseStatus;
     createdAt: string;
-    assignedTo: string; // User ID
+    assignedTo: string;
     contentIds: string[];
-}
-
-
-export interface GeminiAnalysisResult {
-    threatCategory: string;
-    threatLevel: ThreatLevel;
-    summary: string;
-    keywords: string[];
-    confidenceScore: number;
-    reasoning: string;
 }
