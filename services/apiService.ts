@@ -1,6 +1,6 @@
 import { BackendReport, CollectedContent, ThreatLevel, PlatformType, ContentType } from '../types';
 
-const API_BASE_URL = 'http://127.0.0.1:8000/api';
+const API_BASE_URL = 'https://cyberbot.pythonanywhere.com/api';
 
 function mapReportToContent(report: BackendReport): CollectedContent {
     let threatLevel: ThreatLevel;
